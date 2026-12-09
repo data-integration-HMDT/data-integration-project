@@ -1,3 +1,8 @@
 Sprache der Variablen vereinheitlichen:
 -> Englisch / Deutsch
 -> Programmiert wird in Englisch, daher ist Englisch grundsätzlich Favorit
+
+Für Commit S-03:
+- Main Block (__name__ == "__main__") durch "def main(parameters)" ersetzen
+-> vereinheitlicht den Code
+-> Ausführung des Codes aus einer anderen Datei versimpeln
