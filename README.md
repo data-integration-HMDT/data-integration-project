@@ -37,7 +37,7 @@ Für die Analyse integrieren wir offene Verwaltungs- und Geodaten mit aktuellen 
 
 | Quelle | Inhalt / Merkmale | Typ | Lizenz | Geplante Verwendung |
 | :--- | :--- | :--- | :--- | :--- |
-| **Offene Daten Köln / GovData** (`offenedaten-koeln.de`) | Kölner Stadtteilprofile (Fläche, Demografie, Altersgruppen, Einwohnerdichte nach Stadtteil) | Open Data (CSV / JSON) | `dl-de/zero-2.0` (Datenlizenz Deutschland – Zero – Version 2.0) | Soziodemografische Basisdaten für alle 86 Kölner Stadtteile |
+| **Offene Daten Köln / GovData** (`offenedaten-koeln.de`) | Kölner Stadtteilprofile (Fläche, Demografie, Altersgruppen, Einwohnerdichte nach Stadtteil) | Open Data (CSV / JSON) | Statistischer Datenkatalog: `dl-de/by-2.0` (Datenlizenz Deutschland – Namensnennung – Version 2.0, Quellenangabe nötig); Stadtteilgrenzen: `dl-de/zero-2.0` | Soziodemografische Basisdaten für alle 86 Kölner Stadtteile |
 | **Geoportal Stadt Köln / Open Data** (`offenedaten-koeln.de`) | Geodaten zu öffentlichen Grünflächen, Parks und KVB-Haltestellennetz | Open Data (GeoJSON / Shapefile) | `dl-de/zero-2.0` | Berechnung von Infrastruktur-Dichten und Distanzen zu Parks/ÖPNV |
 | **Online-Immobilienportale & Mietspiegel** (z. B. WG-Gesucht / Immowelt) | Aggregierte Mietpreisangebote (€/m² Kalt- und Warmmiete, Wohnungsgrößen nach Stadtteil) | Web Scraping / HTML | Fair Use / Bildungs- & Forschungszweck (Einhaltung `robots.txt`, Caching & Rate Limiting) | Ermittlung des aktuellen Mietpreisniveaus je Veedel |
 
