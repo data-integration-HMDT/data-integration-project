@@ -9,7 +9,7 @@ gruen_anteil_pct,Anteil öffentlicher Grünflächen an der Stadtteilfläche,% (0
 park_distanz_m,Mittlere Distanz zum nächsten Park,m,,,,B
 haltestellen_anz,Anzahl KVB-Haltestellen im Stadtteil,Anzahl,,,Haltestellen per Spatial Join gezählt (Steige zusammengefasst),C
 haltestellen_pro_km2,Haltestellendichte,1/km²,,,haltestellen_anz / flaeche_km2,C
-einwohner_anz,Einwohnerzahl,Anzahl,,,,D
-alter_18_29_pct,Anteil der 18- bis 29-Jährigen (Ersatzgröße für Studierende),% (0–100),,,,D
-haushalt_groesse_mittel,Durchschnittliche Haushaltsgröße,Personen je Haushalt,,,,D
-einpersonen_hh_pct,Anteil der Einpersonenhaushalte,% (0–100),,,,D
+einwohner_anz,Einwohnerzahl,Anzahl,"Stadt Köln, Statistischer Datenkatalog (dl-de/by-2.0)",2026-12-12,"Katalog A0025A (Jahr 2025)",D
+alter_18_29_pct,"Anteil der 18- bis unter 35-Jährigen (Ersatzgröße für Studierende; 18–29 nicht verfügbar, Entscheidung C-07)",% (0–100),"Stadt Köln, Statistischer Datenkatalog (dl-de/by-2.0)",2026-12-12,"(A0292A + A0293A) / A0025A * 100",D
+haushalt_groesse_mittel,Durchschnittliche Haushaltsgröße,Personen je Haushalt,"Stadt Köln, Statistischer Datenkatalog (dl-de/by-2.0)",2026-12-12,"A0025A / A0267A (Einwohner je Haushalt)",D
+einpersonen_hh_pct,Anteil der Einpersonenhaushalte,% (0–100),"Stadt Köln, Statistischer Datenkatalog (dl-de/by-2.0)",2026-12-12,"A0273A / A0267A * 100",D
