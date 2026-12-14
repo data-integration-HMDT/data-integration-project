@@ -1,0 +1,10 @@
+﻿Randeffekt bei äußeren Stadtteilen (Stadtgrenze Köln):
+
+- Das Grünflächenkataster der Stadt Köln enthält nur Flächen innerhalb der Stadtgrenze.
+- Äußere Stadtteile (z. B. Libur, Grengel, Roggendorf/Thenhoven, Worringen, Rath/Heumar) bekommen dadurch bei `park_distanz_m` schlechtere Werte, weil Wälder und Parks direkt hinter der Grenze (z. B. Wahner Heide, Königsforst, Umland in Leverkusen/Bergisch Gladbach/Hürth/Pulheim) nicht mitgezählt werden.
+- Das gleiche Problem betrifft potenziell auch andere räumliche Merkmale (z. B. ÖPNV-Haltestellen im direkten Umland).
+
+Mögliche Maßnahmen:
+-> Grünflächen/Parks (und ggf. Haltestellen) im Umland per OpenStreetMap (z. B. 2–3 km Puffer um Köln) ergänzen
+-> Falls wir beim städtischen Kataster bleiben: Randeffekt explizit als Limitation bei den Ergebnissen und im World Café / in der Präsentation benennen
+
