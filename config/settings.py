@@ -26,3 +26,4 @@ PAUSE_SEKUNDEN = 2.0       # Pause zwischen zwei Anfragen an dieselbe Website
 TIMEOUT_SEKUNDEN = 30
 MAX_VERSUCHE = 3           # Wiederholungen bei Fehlern, mit wachsender Wartezeit
 USER_AGENT = "TH-Koeln-Studienprojekt-Mietpreise/0.1 (nicht-kommerziell, Lehrveranstaltung DIS 3.3)"
+NICHT_WIEDERHOLEN = {403, 404} # HTTP-Statuscodes, bei denen keine Wiederholung versucht wird (z.B. 404 = nicht gefunden)
