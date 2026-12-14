@@ -4,14 +4,23 @@
 - auf_alle_stadtteile()  bringt jedes Modul-Ergebnis auf genau 86 Zeilen
 - normalisiere_name()    vergleicht Stadtteilnamen unabhängig von Umlauten/Schreibweise
 - name_zu_id()           Wörterbuch Name/Schreibvariante -> stadtteil_id (für A, J-01)
-- load_stadtteile()      Stadtteilgrenzen als GeoDataFrame (K-03, noch offen)
+- load_stadtteile()      Stadtteilgrenzen als GeoDataFrame (K-03)
 """
+import logging
 import re
 import unicodedata
+from datetime import date
 
+import geopandas as gpd
 import pandas as pd
+import requests
 
 from config import settings
+
+log = logging.getLogger(__name__)
+
+GRENZEN_URL = "https://www.offenedaten-koeln.de/sites/default/files/uploaded_resources/Stadtteil_0.zip"
+GRENZEN_ORDNER = settings.RAW / "geo"
 
 _ERSETZUNG = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss"})
 
@@ -64,10 +73,41 @@ def auf_alle_stadtteile(df: pd.DataFrame) -> pd.DataFrame:
     return basis.merge(df, on="stadtteil_id", how="left", validate="one_to_one")
 
 
-def load_stadtteile():
-    """Stadtteilgrenzen als GeoDataFrame in settings.CRS (EPSG:25832) mit Spalte flaeche_km2.
+def _grenzen_datei(neu_laden: bool = False):
+    """Neueste Stadtteil-Zip in data/raw/geo/ (Abrufdatum im Namen); lädt sie, falls nötig."""
+    vorhanden = sorted(GRENZEN_ORDNER.glob("stadtteile_*.zip"))
+    if vorhanden and not neu_laden:
+        return vorhanden[-1]
+    GRENZEN_ORDNER.mkdir(parents=True, exist_ok=True)
+    ziel = GRENZEN_ORDNER / f"stadtteile_{date.today().isoformat()}.zip"
+    log.info("Lade Stadtteilgrenzen: %s", GRENZEN_URL)
+    antwort = requests.get(
+        GRENZEN_URL, headers={"User-Agent": settings.USER_AGENT}, timeout=settings.TIMEOUT_SEKUNDEN
+    )
+    antwort.raise_for_status()
+    ziel.write_bytes(antwort.content)
+    return ziel
 
-    TODO (D, K-03): Geodatei nach data/raw/geo/ laden, nach settings.CRS umwandeln,
-    stadtteil_id als Text, flaeche_km2 = gdf.area / 1_000_000.
+
+def load_stadtteile(neu_laden: bool = False) -> gpd.GeoDataFrame:
+    """Stadtteilgrenzen als GeoDataFrame in settings.CRS (EPSG:25832).
+
+    Spalten: stadtteil_id (Text), stadtteil_name, flaeche_km2, geometry.
+    Quelle: Offene Daten Köln, „Stadtteile Köln“ (siehe docs/quellen.md).
     """
-    raise NotImplementedError("K-03: Stadtteilgrenzen sind noch nicht hinterlegt (data/raw/geo/).")
+    roh = gpd.read_file(f"zip://{_grenzen_datei(neu_laden)}")
+    gdf = gpd.GeoDataFrame(
+        {
+            "stadtteil_id": roh["nummer"].astype(str),
+            "stadtteil_name": roh["name"],
+            "geometry": roh.geometry,
+        },
+        crs=roh.crs,
+    ).to_crs(settings.CRS)
+    gdf["flaeche_km2"] = gdf.area / 1_000_000
+
+    if len(gdf) != settings.ANZAHL_STADTTEILE:
+        raise ValueError(f"Erwartet {settings.ANZAHL_STADTTEILE} Stadtteile, gefunden {len(gdf)}")
+    if set(gdf.stadtteil_id) != set(lade_schluessel().stadtteil_id):
+        raise ValueError("stadtteil_id der Grenzen passt nicht zum Master-Schlüssel (config/stadtteile.csv)")
+    return gdf[["stadtteil_id", "stadtteil_name", "flaeche_km2", "geometry"]].sort_values("stadtteil_id").reset_index(drop=True)
