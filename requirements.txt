@@ -8,3 +8,7 @@ crawl4ai
 rapidfuzz>=3.0
 python-dotenv>=1.0
 pytest>=7.0
+
+# Nur für das Notebook in notebooks/ (Pipeline und Tests laufen auch ohne)
+matplotlib>=3.7
+ipykernel>=6.0
