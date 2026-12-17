@@ -4,7 +4,7 @@ stadtteil_name,Offizieller Stadtteilname (nur Anzeige),Text,Stadt Köln – Stad
 stadtbezirk_id,Stadtbezirksnummer (erste Ziffer der stadtteil_id),Text,abgeleitet,2026-11-19,erste Ziffer der stadtteil_id,D
 stadtbezirk_name,Name des Stadtbezirks,Text,Stadt Köln (Bezirksnamen nicht im Musterbuch),2026-11-19,Zuordnung über stadtbezirk_id,D
 rechtsrheinisch,Stadtteil liegt rechts des Rheins,0/1 (1 = rechts),abgeleitet,2026-11-19,Bezirke Porz/Kalk/Mülheim + Deutz; Prüfung J-05,C
-miete_qm,Angebotsmiete (kalt) je Stadtteil,€/m²,,,Median der Angebote je Stadtteil,A
+miete_qm,Durchschnittliche Kaltmiete je Stadtteil (Jahreswert 2026 der Quelle),€/m²,"mietspiegeltabelle.de – Mietspiegel Köln (keine offene Lizenz, siehe quellen.md)",2026-12-14,"Wert der Jahresspalte 2026 je Stadtteil übernommen (keine eigene Aggregation); Stadtteilname über config/stadtteile.csv der stadtteil_id zugeordnet; „k. A.“ der Quelle bleibt leer",A
 gruen_anteil_pct,Anteil öffentlicher Grünflächen an der Stadtteilfläche,% (0–100),"Stadt Köln – Grünflächenkataster + Geobasis NRW – ALKIS Nutzung (dl-de/zero-2.0)",2026-12-15,"Vereinigte Fläche (union_all) aus Kölner Kataster (5 Typen inkl. Friedhof) und NRW Wald/Heide/Park/Grünanlage je Stadtteil / Stadtteilfläche * 100",B
 park_distanz_m,Mittlere Distanz zur nächsten Park- oder Waldfläche,m,"Stadt Köln – Grünflächenkataster + Geobasis NRW – ALKIS Nutzung (dl-de/zero-2.0)",2026-12-15,"Mittlerer Abstand eines 250m-Punktrasters je Stadtteil zur nächsten Grünanlage/Wald-/Heidefläche (Köln + 2,5 km Umland)",B
 haltestellen_anz,Anzahl KVB-Haltestellen im Stadtteil,Anzahl,KVB über Offene Daten Köln,2026-12-12,Haltestellen per Spatial Join gezählt (Steige zusammengefasst),C
