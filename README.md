@@ -4,51 +4,89 @@
 > **Hochschule:** TH Köln – Technische Hochschule Köln  
 > **Dozent:** Prof. Dr. Timo Breuer  
 > **Team:** data-integration-HMDT  
-> **Status:** Milestone 1: Roadmap (Abgabe: 13.11.2026)
+> **Status:** Milestone 2: Dataset & World Café (18.12.2026)
 
 ---
 
-## 1. Projektübersicht & Motivation
+## 1. Datensatz & Dokumentation (Milestone 2)
 
-Der Wohnungsmarkt in Köln steht wie in vielen deutschen Großstädten unter erheblichem Druck. Bei der Wohnungssuche und der Bewertung von Mietpreisen spielen neben der reinen Wohnfläche vor allem die Lage und die Qualität des unmittelbaren Wohnumfelds („Veedel“) eine entscheidende Rolle.
+Der integrierte Datensatz führt alle vier Datenbereiche auf Ebene der **86 Kölner Stadtteile** zusammen:
 
-Doch welche Faktoren bestimmen das Mietpreisniveau in den verschiedenen Kölner Stadtteilen tatsächlich am stärksten? Oft wird vermutet, dass vor allem die Rheinnähe oder die historische Einteilung in links- und rechtsrheinische Stadtteile den Preis diktieren. Unklar ist jedoch, welchen quantitativen Einfluss lokale Infrastrukturfaktoren – wie die Nähe zu öffentlichen Grünflächen und Parks, die Dichte an KVB-Haltestellen oder soziale Stadtteilmerkmale (z. B. Studierendenanteil, Altersstruktur) – im Vergleich zur Makrolage haben.
+* **Datensatz (GitHub):** [data/processed/koeln_stadtteile.csv](./data/processed/koeln_stadtteile.csv) ([Direkt-Download Raw CSV](https://raw.githubusercontent.com/data-integration-HMDT/data-integration-project/main/data/processed/koeln_stadtteile.csv))
+* **Versionierte Releases:** [GitHub Releases](https://github.com/data-integration-HMDT/data-integration-project/releases) *(Release `v0.1.0` für Milestone 2)*
+* **Data Dictionary (alle 14 Spalten):** [docs/data_dictionary.csv](./docs/data_dictionary.csv)
+* **Quellen & Lizenzen:** [docs/quellen.md](./docs/quellen.md)
+* **Bereinigungslog & Entscheidungen (C-07):** [docs/bereinigung.md](./docs/bereinigung.md)
+* **Notizen (u. a. Randeffekt):** [Notes/note02.txt](./Notes/note02.txt)
+* **Pipeline-Notebook:** [notebooks/](./notebooks/)
 
-Ziel dieses Projekts ist es, offene Verwaltungs- und Geodaten der Stadt Köln mit gescrapten aktuellen Mietangebots- und Marktdaten zusammenzuführen. Durch den Aufbau einer reproduzierbaren Data-Pipeline wollen wir die Determinanten der Kölner Mietpreise empirisch analysieren und untersuchen, wie stark Lebensqualität und Infrastruktur die Wohnkosten in den Veedeln prägen.
+### Datensatz-Profil
+| Eigenschaft | Wert |
+| :--- | :--- |
+| **Beobachtungseinheit (1 Zeile)** | 1 amtlicher Kölner Stadtteil (`stadtteil_id` `101`–`909`, 3-stelliger Text) |
+| **Größe** | **86 Zeilen × 14 Spalten** (5 Schlüssel-/Strukturspalten + 9 Kennzahlen) |
+| **Format & Kodierung** | CSV, UTF-8, Komma-getrennt, Dezimalpunkt, fehlende Werte leer (`NaN`) |
+| **Zeitstand** | Mieten `2026`, Demografie `2025`, Geodaten & KVB `Dezember 2026` |
+| **Fehlende Werte** | `1` von `774` Kennzahl-Zellen (`miete_qm` für *Libur* (`713`), in Quelle `k. A.`) |
+| **Automatisierte Prüfungen** | `pytest` (**25 / 25 Tests bestanden**) |
 
 ---
 
-## 2. Forschungsfragen
+## 2. Projektübersicht & Forschungsfragen
 
-Zur Beantwortung unserer Problemstellung untersuchen wir drei zentrale Forschungsfragen:
+Der Wohnungsmarkt in Köln steht wie in vielen deutschen Großstädten unter erheblichem Druck. Ziel dieses Projekts ist es, offene Verwaltungs-, Verkehrs- und Geodaten der Stadt Köln bzw. des Landes NRW mit aktuellen Stadtteil-Mietdaten über eine reproduzierbare Data-Pipeline zu verknüpfen und statistisch auszuwerten.
 
 * **Forschungsfrage 1 (Grünflächen & Naherholung):**  
-  *Besteht ein statistisch signifikanter positiver Zusammenhang zwischen dem Anteil an öffentlichen Grünflächen (bzw. der mittleren Distanz zu Parkanlagen) eines Kölner Stadtteils und dem durchschnittlichen Quadratmetermietpreis?*
+  *Besteht ein statistisch signifikanter positiver Zusammenhang zwischen dem Anteil an öffentlichen Grünflächen (bzw. der mittleren Distanz zu Park- und Waldflächen) eines Kölner Stadtteils und dem durchschnittlichen Quadratmetermietpreis?*
 * **Forschungsfrage 2 (ÖPNV-Infrastruktur & Rheinufer-Effekt):**  
-  *In welchem Maße lässt sich die Varianz der Stadtteilmieten durch die Dichte und Anbindung des KVB-Netzes (Haltestellendichte) erklären, und bleibt das Preisgefälle zwischen links- und rechtsrheinischen Veedeln auch nach Kontrolle der Verkehrsanbindung signifikant bestehen?*
+  *In welchem Maße lässt sich die Varianz der Stadtteilmieten durch die Dichte des KVB-Netzes (Haltestellen pro km²) erklären, und bleibt das Preisgefälle zwischen links- und rechtsrheinischen Veedeln auch nach Kontrolle der Verkehrsanbindung signifikant bestehen?*
 * **Forschungsfrage 3 (Demografie & Sozialstruktur):**  
-  *Welcher Zusammenhang besteht zwischen soziokulturellen Stadtteilmerkmalen (z. B. Anteil junger Erwachsener / Studierender, Haushaltsgröße) und den Mietpreisen im Vergleich zur rein baulichen und verkehrlichen Infrastruktur?*
+  *Welcher Zusammenhang besteht zwischen soziodemografischen Stadtteilmerkmalen (Anteil 18- bis unter 35-Jähriger, durchschnittliche Haushaltsgröße, Anteil Einpersonenhaushalte) und den Mietpreisen im Vergleich zur Infrastruktur?*
 
 ---
 
 ## 3. Datenquellen & Lizenzen
 
-Für die Analyse integrieren wir offene Verwaltungs- und Geodaten mit aktuellen Webdaten:
+Alle genutzten Quellen sind mit URL, Lizenz und Abrufdatum in [docs/quellen.md](./docs/quellen.md) dokumentiert. Rohdaten werden unverändert mit Abrufdatum unter `data/raw/` gespeichert (per `.gitignore` lokal gehalten und per Code reproduzierbar nachladbar):
 
-| Quelle | Inhalt / Merkmale | Typ | Lizenz | Geplante Verwendung |
-| :--- | :--- | :--- | :--- | :--- |
-| **Offene Daten Köln / GovData** (`offenedaten-koeln.de`) | Kölner Stadtteilprofile (Fläche, Demografie, Altersgruppen, Einwohnerdichte nach Stadtteil) | Open Data (CSV / JSON) | Statistischer Datenkatalog: `dl-de/by-2.0` (Datenlizenz Deutschland – Namensnennung – Version 2.0, Quellenangabe nötig); Stadtteilgrenzen: `dl-de/zero-2.0` | Soziodemografische Basisdaten für alle 86 Kölner Stadtteile |
-| **Geoportal Stadt Köln / Open Data** (`offenedaten-koeln.de`) | Geodaten zu öffentlichen Grünflächen, Parks und KVB-Haltestellennetz | Open Data (GeoJSON / Shapefile) | `dl-de/zero-2.0` | Berechnung von Infrastruktur-Dichten und Distanzen zu Parks/ÖPNV |
-| **Online-Immobilienportale & Mietspiegel** (z. B. WG-Gesucht / Immowelt) | Aggregierte Mietpreisangebote (€/m² Kalt- und Warmmiete, Wohnungsgrößen nach Stadtteil) | Web Scraping / HTML | Fair Use / Bildungs- & Forschungszweck (Einhaltung `robots.txt`, Caching & Rate Limiting) | Ermittlung des aktuellen Mietpreisniveaus je Veedel |
+| Quelle | Bereich / Merkmale | Abrufart | Lizenz | Modul |
+| :--- | :--- | :--- | :--- | :---: |
+| **Stadt Köln – Stadtteile** ([Offene Daten Köln](https://www.offenedaten-koeln.de/dataset/stadtteile-koeln)) | Amtliche Grenzen & Flächen aller 86 Stadtteile | ZIP-Download (Shapefile) | `dl-de/zero-2.0` | D (`geo.py`) |
+| **Stadt Köln – Statistischer Datenkatalog** ([Offene Daten Köln](https://offenedaten-koeln.de/dataset/statistischer-datenkatalog-koeln)) | Einwohner, Altersgruppen (18–34 J.), Haushalte (Stand 2025) | CSV-Download | `dl-de/by-2.0` *(Namensnennung: Stadt Köln, Amt für Stadtentwicklung und Statistik)* | D (`demografie.py`) |
+| **Stadt Köln – Grünflächenkataster** ([Offene Daten Köln](https://www.offenedaten-koeln.de/dataset/gruenflaechenkataster-koeln-flaechentypen)) | 2.802 städtische Grünflächen (7 Flächentypen) | ZIP-Download (Shapefile) | `dl-de/zero-2.0` | B (`gruenflaechen.py`) |
+| **Geobasis NRW – ALKIS Tatsächliche Nutzung** ([OGC API Features](https://ogc-api.nrw.de/lika/v1/collections/nutzung)) | 15.627 Wald-, Heide-, Park- & Grünflächen im ~2,5 km Umland inkl. Königsforst & Wahner Heide | OGC REST API (GeoJSON) | `dl-de/zero-2.0` | B (`gruenflaechen.py`) |
+| **KVB – Haltestellen Stadtbahn & Bus** ([Offene Daten Köln](https://www.offenedaten-koeln.de/dataset/haltestellen-stadtbahn-und-bus-kvb-koeln)) | 2.143 Bahnsteige → 895 Haltestellen (850 im Stadtgebiet) | CSV-Download | `dl-de/zero-2.0` | C (`oepnv.py`) |
+| **mietspiegeltabelle.de** ([Mietspiegel Köln](https://mietspiegeltabelle.de/mietspiegel-koeln/)) | Kaltmieten (€/m²) je Stadtteil (Stand 2026) | Web Scraping (`Crawl4AI`, `robots.txt` ohne Einschränkung) | **Keine offene Lizenz** – reguläres deutsches Urheberrecht (laut Impressum nur privater, nicht-kommerzieller Gebrauch) | A (`mieten.py`) |
 
 > [!NOTE]
-> Alle Daten werden im Einklang mit den **FAIR-Prinzipien** (*Findable, Accessible, Interoperable, Reusable*) verarbeitet. Bereinigungslogik, Geodaten-Zuordnungen und Quellenherkunft werden im Repository lückenlos dokumentiert.
+> **Lizenzhinweis zur Weiterverwendung:** Die aus offenen Quellen abgeleiteten Spalten (Grünflächen, ÖPNV, Demografie, Stadtteilgrenzen) stammen unter `dl-de/zero-2.0` bzw. `dl-de/by-2.0` (mit Namensnennung Stadt Köln). Die Spalte `miete_qm` stammt aus einer nicht-offen lizenzierten Webquelle und wird ausschließlich im nicht-kommerziellen Hochschulkontext verwendet; eine offene Weiterveröffentlichung (z. B. via Zenodo unter CC BY) erfolgt für diese Spalte nicht ohne Zustimmung des Rechteinhabers.
 
 ---
 
-## 4. Projekt-Roadmap
+## 4. Reproduzierbarkeit (Quickstart)
 
-Unser Zeitplan richtet sich nach den Meilensteinen des Kurses:
+Der gesamte Datensatz lässt sich mit einem Skript aus den Rohquellen neu erzeugen:
+
+```bash
+# 1. Virtuelle Umgebung einrichten und Pakete installieren
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+crawl4ai-setup                     # einmalig: Browser für Crawl4AI laden
+
+# 2. Pipeline ausführen (erzeugt data/processed/koeln_stadtteile.csv)
+python pipeline.py                 # nutzt vorhandene Rohdaten bzw. lädt fehlende einmalig
+python pipeline.py --neu-laden     # lädt bzw. scrapt alle Rohdaten neu
+
+# 3. Schnittstellen- und Datenvalidierung ausführen
+pytest
+```
+
+Details zum Git-Workflow und den Review-Regeln im Team stehen in [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+---
+
+## 5. Projekt-Roadmap
 
 ```mermaid
 flowchart LR
@@ -56,48 +94,60 @@ flowchart LR
     B --> C["Block 3: Analysis<br/><b>22./25.01.2027</b><br/>Hypothesen & Präsentation"]
 ```
 
-### Meilenstein 1: Roadmap (Fällig: 13.11.2026) – *Abgeschlossen*
+### Meilenstein 1: Roadmap (13.11.2026) – *Abgeschlossen*
 - [x] Teambildung und Einrichtung des gemeinsamen GitHub-Repositories
-- [x] Themenfindung (Kölner Mietpreise & Veedel-Infrastruktur) und Definition dreier quantitativer Forschungsfragen
-- [x] Recherche und Lizenzprüfung der Open-Data-Quellen (Stadt Köln) und Scraping-Möglichkeiten
-- [x] Initialisierung der Repository-Struktur (`data/`, `src/`, `notebooks/`, `docs/`)
-- [x] Dokumentation der Roadmap in der `README.md`
+- [x] Themenfindung (Kölner Mietpreise & Veedel-Infrastruktur) und drei quantitative Forschungsfragen
+- [x] Recherche und Lizenzprüfung der Open-Data-Quellen und Scraping-Möglichkeiten
+- [x] Initialisierung der Repository-Struktur und Dokumentation der Roadmap
 
-### Meilenstein 2: Datensatz & Pipeline (Fällig: 18.12.2026 – World Café)
-- [ ] **27.11.2026 (Web Scraping):** Entwicklung eines robusten Scrapers zur Erfassung aggregierter Stadtteil-Mietpreise (mit Rate Limiting, User-Agent und Fehlerbehandlung)
-- [ ] **04.12.2026 (Data Structures):** Geodaten-Verknüpfung (Spatial Join) zur Aggregation von Haltestellen und Parkflächen auf Stadtteilebene
-- [ ] **11.12.2026 (Data Cleaning):** Bereinigung von Ausreißern, Behandlung fehlender Werte und Formatierung (€/m²-Normalisierung)
-- [ ] **18.12.2026 (World Café):** Bereitstellung des integrierten Datensatzes (inkl. Data Dictionary) und Vorstellung des Pipeline-Prototyps
+### Meilenstein 2: Datensatz & Pipeline (18.12.2026 – World Café) – *Abgeschlossen*
+- [x] **Web Scraping & Datenabruf:** Alle vier Module (`mieten.py`, `gruenflaechen.py`, `oepnv.py`, `demografie.py`) + gemeinsamer Basis-Scraper (`base.py`) umgesetzt
+- [x] **Integration & Spatial Joins:** Master-Schlüssel (`config/stadtteile.csv`), `geo.load_stadtteile()` in `EPSG:25832`, 1:1-Merge über `pipeline.py`
+- [x] **Data Cleaning & Validierung:** Bereinigungsregeln in `docs/bereinigung.md` (inkl. Geobasis-NRW-Umland gegen Randeffekt), 25/25 `pytest`-Tests grün
+- [x] **World Café (18.12.2026):** Gesamtdatensatz `data/processed/koeln_stadtteile.csv`, `docs/data_dictionary.csv` und Pipeline-Notebook bereitgestellt
 
-### Meilenstein 3: Datenanalyse & Präsentation (Fällig: 22.01.2027 / Prüfung: 25.01.2027)
-- [ ] **08.01.2027 (Hypothesis Testing):** Statistische Hypothesentests (Korrelationsanalyse Grünflächen vs. Mietpreis, t-Test / ANOVA links- vs. rechtsrheinisch, Regressionsmodell)
-- [ ] **15.01.2027 (Visualisierung):** Kartografische Visualisierungen (Choropleth-Karten der Kölner Veedel mit Geopandas/Folium)
-- [ ] **22.01.2027 (Code-Freeze):** Vollständige Dokumentation, Reproduzierbarkeits-Check und finaler Code-Freeze vor der Deadline (23:59 Uhr)
-- [ ] **25.01.2027 (Prüfung):** Live-Demo des Jupyter Notebooks und Abschlusspräsentation im Rahmen der Modulprüfung
+### Meilenstein 3: Datenanalyse & Präsentation (22.01.2027 / Prüfung: 25.01.2027)
+- [ ] **08.01.2027 (Hypothesis Testing):** Deskriptive Statistik, Korrelationsanalysen, Signifikanztests (links- vs. rechtsrheinisch) und Regressionsmodell
+- [ ] **15.01.2027 (Visualisierung):** Kartografische Visualisierungen (Choropleth-Karten der Kölner Veedel) und Diagramme
+- [ ] **22.01.2027 (Code-Freeze):** Vollständige Dokumentation, Reproduzierbarkeits-Check und finaler Stand bis 23:59 Uhr
+- [ ] **25.01.2027 (Prüfung):** Live-Demo des Jupyter Notebooks und Abschlusspräsentation
 
 ---
 
-## 5. Repository-Struktur
+## 6. Repository-Struktur
 
 ```text
 data-integration-project/
+├── config/
+│   ├── settings.py             # Zentrale Pfade, CRS (EPSG:25832 / 4326) und Abruf-Limits
+│   └── stadtteile.csv          # Master-Schlüssel aller 86 Stadtteile inkl. Schreibvarianten
 ├── data/
-│   ├── raw/                # Unveränderte Rohdaten (Kölner Open-Data CSVs, GeoJSONs, gecachte Scrapes)
-│   └── processed/          # Bereinigte und fusionierte Datensätze (z.B. CSV/Parquet)
-├── notebooks/              # Jupyter Notebooks für Vorverarbeitung, EDA und statistische Analysen
-├── src/                    # Modulare Python-Skripte (Scraper, Spatial Joins, Pipeline-Module)
-├── docs/                   # Begleitende Dokumentationen, Quellenangaben & Data Dictionary
-├── .gitignore              # Ausschluss großer Datendateien und temporärer Cache-Files
-└── README.md               # Projektübersicht, Forschungsfragen und Roadmap
+│   ├── raw/                    # Unveränderte Rohdaten (lokal gecacht, nicht in Git)
+│   ├── interim/                # Modul-Zwischenergebnisse (nicht in Git)
+│   └── processed/
+│       └── koeln_stadtteile.csv  # Finaler integrierter Datensatz (86 × 14)
+├── docs/
+│   ├── bereinigung.md          # Bereinigungslog & fachliche Entscheidungen (C-07)
+│   ├── data_dictionary.csv     # Beschreibung, Einheiten & Berechnung aller 14 Spalten
+│   ├── pull_request_template.md
+│   └── quellen.md              # Vollständiges Quellen- und Lizenzverzeichnis
+├── notebooks/                  # Jupyter Notebooks (Pipeline-Demo, EDA & Analyse)
+├── Notes/                      # Projektnotizen (u. a. Randeffekt-Analyse)
+├── scrapers/                   # Modulare Scraper (base, geo, mieten, gruenflaechen, oepnv, demografie)
+├── test/                       # Automatisierte Tests (pytest: Schnittstelle, Geo, ÖPNV, Demografie)
+├── pipeline.py                 # Zentrale Pipeline (erzeugt data/processed/koeln_stadtteile.csv)
+├── requirements.txt            # Python-Abhängigkeiten
+├── CONTRIBUTING.md             # Git-Workflow und Review-Regeln
+└── README.md                   # Projektübersicht, Datensatz-Links und Roadmap
 ```
 
 ---
 
-## 6. Team & Mitwirkende
+## 7. Team & Mitwirkende
 
 * **Gruppe:** `data-integration-HMDT`
 * **Mitglieder:**
-  * Timo Busch ([@timobsc](https://github.com/timobsc))
-  * Henri Grauer ([@henrigrauer](https://github.com/henrigrauer))
-  * Marvin Küverling ([@mkueverling](https://github.com/mkueverling))
-  * Ibrahim Dhaker([@TOUNSI-db](https://github.com/TOUNSI-db))
+  * Timo Busch ([@timobsc](https://github.com/timobsc)) – Modul B (Grünflächen)
+  * Henri Grauer ([@henrigrauer](https://github.com/henrigrauer)) – Modul A (Mieten & `base.py`)
+  * Marvin Küverling ([@mkueverling](https://github.com/mkueverling)) – Modul D (Demografie, Grenzen & Pipeline)
+  * Ibrahim Dhaker ([@TOUNSI-db](https://github.com/TOUNSI-db)) – Modul C (ÖPNV & Rheinseite)
