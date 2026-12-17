@@ -4,6 +4,43 @@ Hier sammeln wir vorab die fachlichen Entscheidungen zur Datenbereinigung für d
 
 ---
 
+## Modul A – Mieten (`S-01` / `S-02` / `J-01` / `C-01` / `C-02`)
+
+- **Quelle:** mietspiegeltabelle.de – Mietspiegel Köln (`https://mietspiegeltabelle.de/mietspiegel-koeln/`), Abrufdatum `2026-12-14`. Keine offene Lizenz, siehe `quellen.md`.
+- **Abruf:** Die Seite wird mit Crawl4AI geladen und unverändert als Markdown unter `data/raw/mieten/mietspiegel-koeln.md` gespeichert.
+- **Inhalt der Quelle:** durchschnittliche Kaltmiete in €/m² je Stadtteil, eine Spalte je Jahr (2022–2026). Als Datenbasis nennt die Seite die VALUE Marktdatenbank, Neubau ist nicht enthalten. Die Quelle liefert bereits einen Wert je Stadtteil und Jahr, wir verdichten also nichts selbst (kein eigener Median).
+
+### 1. Bereinigungsschritte
+
+| Schritt | Regel | Begründung |
+|---|---|---|
+| Zeilenauswahl | Nur die 86 Stadtteilzeilen werden gelesen (in der Tabelle steht `- ` vor dem Namen). Die 9 Bezirkszeilen werden übersprungen. | Bezirkswerte sind Zusammenfassungen. „Chorweiler“ gibt es als Bezirk und als Stadtteil, das Präfix unterscheidet beide eindeutig. |
+| Jahr | Nur die Spalte `2026` wird zu `miete_qm`. | Aktuellster Jahreswert. Die älteren Jahre bleiben in der Rohdatei erhalten. |
+| Zahlenformat | `12,75 €` wird zu `12.75` (Euro-Zeichen entfernt, Dezimalkomma zu Punkt). | Einheitliches Zahlenformat für die Auswertung. |
+| Fehlende Werte | `k. A.` und leere Zellen werden zu einem fehlenden Wert, nicht zu 0. | 0 €/m² wäre ein falscher Messwert. |
+| Zuordnung (J-01) | Der Stadtteilname wird vereinheitlicht (Kleinschreibung, Umlaute, Präfix „Köln-“, Schräg- und Bindestriche) und über Namen und Schreibvarianten in `config/stadtteile.csv` der `stadtteil_id` zugeordnet. Namen ohne Treffer werden im Log gemeldet und nicht übernommen. | Die Quelle hat keine Stadtteilnummern. Ein falsch geratener Treffer wäre schlimmer als ein leerer Wert. |
+| 86 Zeilen | Das Ergebnis wird an den Master-Schlüssel gehängt. Stadtteile ohne Wert bleiben leer. | Gemeinsame Schnittstelle aller Module. |
+
+### 2. Ergebnis
+
+- **85 von 86 Stadtteilen** haben einen Wert. Alle 86 Stadtteilnamen der Quelle ließen sich zuordnen.
+- **Fehlend:** *Libur* (`713`), die Quelle weist für 2026 `k. A.` aus.
+- **Wertebereich:** 8,83 €/m² (*Roggendorf/Thenhoven*, `611`) bis 19,52 €/m² (*Neustadt/Süd*, `102`), Median 14,65 €/m², Mittelwert 14,86 €/m².
+
+### 3. Entscheidungen (C-01 / C-02)
+
+- **Keine Umrechnung der Einheit:** Die Quelle liefert bereits Kaltmiete in €/m².
+- **Keine Ausreißerbehandlung:** Es werden keine Werte entfernt oder gekappt. Die Spannweite ist für Köln plausibel, und die niedrigen Werte im Bezirk Chorweiler sind Teil dessen, was wir untersuchen wollen.
+- **Kein Auffüllen fehlender Werte:** *Libur* bleibt leer und fällt in Auswertungen mit `miete_qm` heraus (n = 85).
+
+### 4. Einschränkungen
+
+- Die Werte sind fertige Durchschnitte eines Drittanbieters und keine selbst erhobenen Einzelangebote. Die Berechnung dahinter können wir nicht im Detail nachprüfen.
+- Die Seite nennt keinen Stichtag für ihre Marktdaten. Wir dokumentieren deshalb das Abrufdatum.
+- Wegen der fehlenden offenen Lizenz ist die Weitergabe der Spalte `miete_qm` eingeschränkt, siehe `quellen.md` und README.
+
+---
+
 ## Modul B – Grünflächen (`S-03` / `J-02` / `J-03` / `C-03`)
 
 ### 1. Hauptquelle: Grünflächenkataster Köln (Auswahl der 7 Flächentypen)
@@ -56,6 +93,39 @@ Bei der Auswertung der ersten Ergebnisse aus dem reinen Kölner Grünflächenkat
 
 ---
 
+## Modul C – ÖPNV (`S-04` / `J-04` / `C-04`)
+
+- **Quelle:** KVB – Haltestellen Stadtbahn und Bus (Offene Daten Köln, `dl-de/zero-2.0`), Abrufdatum `2026-12-12`, Rohdatei `data/raw/oepnv/haltestellen_2026-12-12.csv`.
+- **Inhalt der Quelle:** eine Zeile je Bahnsteig mit Koordinate in `EPSG:4326` (`XKoordinate` = Länge, `YKoordinate` = Breite).
+
+### 1. Bereinigungsschritte
+
+| Schritt | Regel | Begründung |
+|---|---|---|
+| Einlesen | Semikolon-getrennte CSV, alle Spalten zunächst als Text. Fehlt eine erwartete Spalte, bricht das Modul ab. | Ein geänderter Dateiaufbau soll auffallen und nicht still falsche Werte liefern. |
+| Fehlende Koordinaten | Zeilen ohne Koordinate werden verworfen und im Log gezählt. | Ohne Lage ist keine Zuordnung zu einem Stadtteil möglich. |
+| Plausibilität der Lage | Koordinaten außerhalb von 6,5–7,5° Länge bzw. 50,5–51,5° Breite werden verworfen. Betrifft das mehr als 5 % der Zeilen, bricht das Modul ab. | Schutz vor vertauschter Länge und Breite. |
+| Koordinatensystem | Umrechnung von `EPSG:4326` nach `EPSG:25832`. | Gemeinsamer Raumbezug aller Module, Flächen und Distanzen in Metern. |
+| Zusammenfassen | Alle Bahnsteige mit demselben `Haltestellenbereich` gelten als eine Haltestelle (Zeilen ohne `Haltestellenbereich` entfallen). Ihre Lage ist der Schwerpunkt der Bahnsteige. | Sonst zählt eine Haltestelle mit vier Steigen vierfach. |
+| Spatial Join (J-04) | Jede Haltestelle wird dem Stadtteil zugeordnet, in dessen Fläche sie liegt. Haltestellen außerhalb der 86 Stadtteile zählen nicht mit. Liegt ein Punkt genau auf einer Grenze, zählt er einmal, beim Stadtteil mit der kleineren `stadtteil_id`. | Jede Haltestelle soll genau einmal gezählt werden. |
+| Kennzahlen | `haltestellen_anz` = Anzahl der Haltestellen im Stadtteil. `haltestellen_pro_km2` = `haltestellen_anz` / Stadtteilfläche in km². | Die Dichte macht große und kleine Stadtteile vergleichbar. |
+| Null ist ein Wert | Ein Stadtteil ohne Haltestelle bekäme 0 und nicht „fehlend“. | 0 Haltestellen ist eine echte Aussage über die Anbindung. |
+
+### 2. Ergebnis
+
+- **2.143 Bahnsteige** werden zu **895 Haltestellen** zusammengefasst, davon liegen **850** in einem der 86 Stadtteile.
+- Jeder Stadtteil hat mindestens eine Haltestelle (Minimum 1, Maximum 26 in *Mülheim*, `901`, Median 9).
+- **Dichte:** 0,32 je km² (*Libur*, `713`) bis 10,14 je km² (*Mauenheim*, `502`), Median 2,60 je km².
+- Es gibt keine fehlenden Werte.
+
+### 3. Einschränkungen
+
+- **Randeffekt:** Haltestellen knapp hinter der Stadtgrenze zählen nicht mit. Äußere Stadtteile können dadurch etwas schlechter angebunden wirken, als sie es sind (siehe `Notes/note02.txt`). Anders als bei den Grünflächen haben wir hier kein Umland ergänzt.
+- **Keine Gewichtung:** Bus- und Stadtbahnhaltestellen zählen gleich. Anzahl der Linien und Takt fließen nicht ein.
+- **Nur KVB-Netz:** Halte anderer Betreiber (z. B. S-Bahn) sind nur enthalten, wenn dort auch eine KVB-Haltestelle liegt.
+
+---
+
 ## Demografie (D)
 
 Quelle: Statistischer Datenkatalog Köln, Jahr 2025, Raumebene „Stadtteile“ (siehe `quellen.md`).
@@ -67,13 +137,14 @@ Quelle: Statistischer Datenkatalog Köln, Jahr 2025, Raumebene „Stadtteile“ 
 | `haushalt_groesse_mittel` | Einwohner / Haushalte | A0025A, A0267A |
 | `einpersonen_hh_pct` | Haushalte mit einer Person / Haushalte × 100 | A0273A, A0267A |
 
-### Offene Entscheidung: Ersatzgröße für Studierende
+### Entscheidung: Ersatzgröße für Studierende (17.12.2026)
 
 Die Stadt weist die Altersgruppen 18–20 und 21–34 aus, nicht 18–29. Ein Anteil 18–29 lässt sich daher **nicht** berechnen.
-Vorschlag: den Anteil der **18- bis unter 35-Jährigen** verwenden. Er überschätzt den Studierendenanteil etwas (Berufseinsteiger 30–34),
+**Entscheidung:** Wir verwenden den Anteil der **18- bis unter 35-Jährigen**. Er überschätzt den Studierendenanteil etwas (Berufseinsteiger 30–34),
 ist aber die engste Abgrenzung, die der Katalog hergibt.
-Der Spaltenname `alter_18_29_pct` bleibt vorerst, damit die Schnittstelle stabil ist. Wird der Vorschlag angenommen,
-benennen wir die Spalte in `alter_18_34_pct` um (Data Dictionary, Modul, Tests).
+Der Spaltenname `alter_18_29_pct` bleibt vorerst unverändert, damit Schnittstelle, Tests und der bereitgestellte Datensatz stabil bleiben.
+Die Abweichung zwischen Name und Inhalt steht im Data Dictionary. Noch offen ist, ob wir die Spalte später in `alter_18_34_pct` umbenennen
+(betrifft Data Dictionary, Modul, Tests, README und Notebook).
 
 ### Haushaltsgröße
 
