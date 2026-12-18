@@ -1,4 +1,8 @@
 scraping überprüfen
 generell Pipeline
+Datenbereinigung genauer/ automatisierter gestalten -> Präsentieren bzw. Dokumentieren in README.md und den jeweiligen Skripts
+Forschungsfrage klarer definieren -> historische Daten integrieren
+Englische Version von README.md -> accessibility at a higher level
+Kenntnis nehmen über verschiedene Sprachen beim definieren von Variablen -> in .log-file eintragen
 
 !! Bewertungskriterien anschauen und Repo darauf anpassen !!
