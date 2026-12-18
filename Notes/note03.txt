@@ -1,0 +1,4 @@
+scraping überprüfen
+generell Pipeline
+
+!! Bewertungskriterien anschauen und Repo darauf anpassen !!
