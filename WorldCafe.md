@@ -29,7 +29,15 @@
 - Info von Prof. Breuer: Für Web Scraping gibt es in der Benotung eine eigene Bewertungskategorie. Wir sollten unseren Scraper (`base.py`, `mieten.py`) und die Pipeline daher nochmal in Ruhe durchchecken und sauber dokumentieren.
 
 ## Table C · Cleaning and validation
-- (noch von Henri / Ibrahim aus Runde 1 & 2 ergänzen)
+- Feedback we got:
+  - Entscheidungen genauer festhalten
+  - Automatisierung zur Bereinigung einbauen
+- Ideas from other teams:
+  - Entscheidungen zur Bereinigung notieren und festhalten
+  - die Prinzipien aus den Vorlesungen nutzen
+  - fehlende/ kleine Datenmengen durch weitere Quellen ergänzen
+  - Datenqualität für verschiedene Kategorien genauer definieren
+  
 - Aus `Notes/note03.txt`: Datenbereinigung noch genauer und automatisierter aufsetzen und sowohl in der `README.md` als auch direkt in den Skripten festhalten.
 
 ## Table D · Integration
