@@ -15,11 +15,17 @@
   - Quellen, Datum und Lizenzen haben wir in `README.md` (Punkt 3) und `docs/quellen.md` festgehalten.
 - Ideas from other teams:
   - Die Lizenztexte direkt als Datei mit ins Repo packen und Einschränkungen (z. B. nicht-kommerziell) klar dazu schreiben (Team 7).
-  - Bei privaten/eingeschränkten Quellen einfach direkt beim Anbieter anfragen (Kino-Team hat eine Genehmigung von der FFA bekommen).
+  - Bei privaten/eingeschränkten Quellen einfach direkt beim Anbieter anfragen (Kino-Team hat eine Genehmigung von der FFA bekommen). -> Wie wir bei ImmoScout24 gemacht haben
   - Kurz dokumentieren, dass die `robots.txt` geprüft und eingehalten wurde (Fahrrad-Team).
 
 ## Table B · Web scraping
-- (noch von Henri aus Runde 3 ergänzen)
+- Feedback we got:
+  - Wir kontrollieren, ob das Scraping funktioniert hat, aber nicht ob die Daten vollständig sind.
+  - Umgang mit Errors beim Scraping einer Website funktioniert sehr gut.
+- Ideas from other teams:
+  - Die Übereinstimmung von Processed Data checken
+  - Browser Automation Library für Websiten, die es Scrapern schwer machen
+
 - Info von Prof. Breuer: Für Web Scraping gibt es in der Benotung eine eigene Bewertungskategorie. Wir sollten unseren Scraper (`base.py`, `mieten.py`) und die Pipeline daher nochmal in Ruhe durchchecken und sauber dokumentieren.
 
 ## Table C · Cleaning and validation
